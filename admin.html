@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malti EV Spare — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;--green-xlight:#f0faf6;
+  --dark:#0d1b14;--dark2:#162b20;--dark3:#1e3828;
+  --text:#111827;--muted:#6b7280;--border:#e5e7eb;
+  --gray-bg:#f6f8f7;--white:#fff;
+  --badge-bg:#9FE1CB;--badge-text:#04342C;
+  --red:#ef4444;--red-light:#fef2f2;
+  --yellow:#f59e0b;--yellow-light:#fffbeb;
+  --blue:#3b82f6;--blue-light:#eff6ff;
+  --sidebar-w:240px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--gray-bg);color:var(--text);min-height:100vh;display:flex}
+input,select,textarea,button{font-family:'Nunito',sans-serif}
+
+/* ── LOGIN SCREEN ── */
+#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,var(--dark) 0%,#0b3326 100%);display:flex;align-items:center;justify-content:center;z-index:9999}
+#login-screen.hidden{display:none}
+.login-box{background:#fff;border-radius:20px;padding:40px 36px;width:360px;max-width:90vw;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.login-logo-icon{width:46px;height:46px;background:var(--green);border-radius:11px;display:flex;align-items:center;justify-content:center}
+.login-logo-icon i{color:#fff;font-size:24px}
+.login-logo-text strong{display:block;font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--dark)}
+.login-logo-text span{font-size:11px;color:var(--muted);background:var(--green-light);padding:2px 8px;border-radius:10px;font-weight:700;color:var(--badge-text)}
+.login-box h2{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px}
+.login-box p{font-size:13px;color:var(--muted);margin-bottom:24px}
+.form-field{margin-bottom:16px}
+.form-field label{display:block;font-size:12px;font-weight:700;color:var(--text);margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.form-field input{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;outline:none;transition:border-color .2s}
+.form-field input:focus{border-color:var(--green)}
+.login-btn{width:100%;padding:13px;background:var(--green);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;transition:background .2s;margin-top:4px}
+.login-btn:hover{background:var(--green-dark)}
+.login-err{color:var(--red);font-size:12px;margin-top:10px;text-align:center;display:none}
+
+/* ── SIDEBAR ── */
+#sidebar{width:var(--sidebar-w);background:var(--dark);height:100vh;position:fixed;left:0;top:0;display:flex;flex-direction:column;overflow-y:auto;z-index:100;transition:transform .3s}
+.sidebar-brand{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-brand-inner{display:flex;align-items:center;gap:9px}
+.sb-icon{width:38px;height:38px;background:var(--green);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-icon i{color:#fff;font-size:20px}
+.sb-text strong{display:block;font-family:'Rajdhani',sans-serif;font-size:16px;color:#fff;font-weight:700;line-height:1}
+.sb-text span{font-size:10px;color:var(--badge-bg);letter-spacing:1px;text-transform:uppercase}
+.sidebar-nav{padding:12px 10px;flex:1}
+.nav-section-title{font-size:10px;color:rgba(255,255,255,.35);font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:8px 8px 4px;margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:rgba(255,255,255,.65);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item i{font-size:17px;flex-shrink:0}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:var(--green);color:#fff}
+.nav-item .badge{margin-left:auto;background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px}
+.nav-item.active .badge{background:rgba(255,255,255,.3)}
+.sidebar-footer{padding:12px 10px;border-top:1px solid rgba(255,255,255,.08)}
+.logout-btn{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;color:rgba(255,255,255,.5);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;border:none;background:none;width:100%}
+.logout-btn:hover{background:rgba(239,68,68,.15);color:#ef4444}
+
+/* ── MAIN CONTENT ── */
+#main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.top-bar{background:#fff;border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.top-bar-left{display:flex;align-items:center;gap:12px}
+.top-bar-left h1{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700}
+.top-bar-right{display:flex;align-items:center;gap:10px}
+.view-site-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--green-light);color:var(--green-dark);border:1px solid var(--green-light);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none}
+.view-site-btn:hover{background:var(--green);color:#fff}
+.admin-avatar{width:34px;height:34px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800}
+.content-area{padding:24px;flex:1}
+
+/* ── PAGES ── */
+.page{display:none}
+.page.active{display:block}
+
+/* ── STATS CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:14px;border:1px solid var(--border);padding:20px;display:flex;align-items:center;gap:16px;transition:box-shadow .2s}
+.stat-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.stat-icon{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stat-icon.green{background:var(--green-light)}
+.stat-icon.green i{color:var(--green-dark);font-size:24px}
+.stat-icon.blue{background:var(--blue-light)}
+.stat-icon.blue i{color:var(--blue);font-size:24px}
+.stat-icon.yellow{background:var(--yellow-light)}
+.stat-icon.yellow i{color:var(--yellow);font-size:24px}
+.stat-icon.red{background:var(--red-light)}
+.stat-icon.red i{color:var(--red);font-size:24px}
+.stat-info strong{display:block;font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;line-height:1}
+.stat-info span{font-size:12px;color:var(--muted);font-weight:600}
+
+/* ── SECTION HEADER ── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.section-header h2{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}
+.section-header h2 i{color:var(--green)}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 16px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:none;transition:all .2s;white-space:nowrap}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green-dark)}
+.btn-secondary{background:#fff;color:var(--text);border:1.5px solid var(--border)}
+.btn-secondary:hover{border-color:var(--green);color:var(--green)}
+.btn-danger{background:var(--red-light);color:var(--red);border:1px solid #fecaca}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-warning{background:var(--yellow-light);color:#92400e;border:1px solid #fde68a}
+.btn-warning:hover{background:var(--yellow);color:#fff}
+.btn-sm{padding:6px 11px;font-size:11px;border-radius:7px}
+.btn i{font-size:15px}
+
+/* ── SEARCH & FILTER BAR ── */
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-field{flex:1;min-width:200px;position:relative}
+.search-field input{width:100%;padding:9px 36px 9px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;outline:none;transition:border-color .2s;background:#fff}
+.search-field input:focus{border-color:var(--green)}
+.search-field i{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+.filter-select{padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'Nunito',sans-serif;outline:none;background:#fff;color:var(--text);cursor:pointer}
+.filter-select:focus{border-color:var(--green)}
+
+/* ── TABLE ── */
+.table-wrap{background:#fff;border-radius:14px;border:1px solid var(--border);overflow:hidden}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{padding:11px 16px;text-align:left;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;background:var(--gray-bg);border-bottom:1px solid var(--border);white-space:nowrap}
+.data-table td{padding:11px 16px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:#fafafa}
+.td-img{width:44px;height:44px;border-radius:8px;object-fit:contain;background:var(--green-xlight);padding:4px}
+.td-img-placeholder{width:44px;height:44px;border-radius:8px;background:var(--green-xlight);display:flex;align-items:center;justify-content:center}
+.td-img-placeholder i{font-size:22px;color:var(--green-dark);opacity:.5}
+.td-name{font-weight:600;max-width:200px}
+.td-sku{font-family:monospace;font-size:11px;color:var(--muted);background:var(--gray-bg);padding:2px 7px;border-radius:4px;display:inline-block}
+.td-price{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--green-dark)}
+.td-price.enquiry{font-family:'Nunito',sans-serif;font-size:12px;color:var(--muted);font-weight:600}
+.cat-chip{background:var(--green-light);color:var(--badge-text);font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+.action-btns{display:flex;gap:5px;align-items:center}
+.table-pagination{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.page-btns{display:flex;gap:4px}
+.page-btn{width:30px;height:30px;border-radius:7px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.page-btn:hover,.page-btn.active{background:var(--green);color:#fff;border-color:var(--green)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:560px;max-width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.modal-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-head h3{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}
+.modal-head h3 i{color:var(--green)}
+.modal-close{background:var(--gray-bg);border:none;width:32px;height:32px;border-radius:7px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .2s}
+.modal-close:hover{background:var(--red-light);color:var(--red)}
+.modal-body{padding:20px;overflow-y:auto;flex:1}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+
+/* ── FORM ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.single{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.4px}
+.form-group label .req{color:var(--red)}
+.form-group input,.form-group select,.form-group textarea{padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s;background:#fff}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--green)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-group .hint{font-size:11px;color:var(--muted);margin-top:2px}
+.img-preview-box{width:100%;height:100px;border:2px dashed var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--green-xlight);cursor:pointer;transition:border-color .2s}
+.img-preview-box:hover{border-color:var(--green)}
+.img-preview-box img{width:100%;height:100%;object-fit:contain;padding:8px}
+.img-preview-box i{font-size:32px;color:var(--muted)}
+
+/* ── CATEGORIES PAGE ── */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.cat-card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:16px;display:flex;align-items:center;gap:12px;transition:box-shadow .2s,border-color .2s}
+.cat-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.07);border-color:var(--green)}
+.cat-card-icon{width:44px;height:44px;background:var(--green-xlight);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cat-card-icon i{font-size:22px;color:var(--green-dark)}
+.cat-card-info{flex:1;min-width:0}
+.cat-card-info strong{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-card-info span{font-size:11px;color:var(--muted)}
+.cat-card-actions{display:flex;gap:4px}
+
+/* ── TOAST ── */
+#admin-toast{position:fixed;bottom:24px;right:24px;background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:1000;transition:all .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;display:flex;align-items:center;gap:8px;max-width:320px;transform:translateY(80px);opacity:0}
+#admin-toast.show{transform:translateY(0);opacity:1}
+#admin-toast.success i{color:#4ade80}
+#admin-toast.error i{color:#f87171}
+#admin-toast.warning i{color:#fbbf24}
+
+/* ── CONFIRM DIALOG ── */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;display:none;align-items:center;justify-content:center}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:#fff;border-radius:16px;padding:28px;width:360px;max-width:90vw;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.confirm-box i{font-size:48px;color:var(--red);display:block;margin-bottom:12px}
+.confirm-box h3{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px}
+.confirm-box p{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.5}
+.confirm-btns{display:flex;gap:10px;justify-content:center}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state i{font-size:52px;display:block;margin-bottom:12px;color:var(--border)}
+.empty-state p{font-size:15px;font-weight:600;margin-bottom:4px;color:var(--text)}
+.empty-state small{font-size:13px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0}
+  .form-row{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon"><i class="ti ti-bolt"></i></div>
+      <div class="login-logo-text">
+        <strong>Malti EV Spare</strong>
+        <span>Admin Panel</span>
+      </div>
+    </div>
+    <h2>Welcome Back 👋</h2>
+    <p>Admin panel mein login karein</p>
+    <div class="form-field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="form-field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password"
+        onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()"><i class="ti ti-login" style="vertical-align:-2px;margin-right:4px"></i>Login</button>
+    <p class="login-err" id="loginErr">❌ Galat username ya password!</p>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-inner">
+      <div class="sb-icon"><i class="ti ti-bolt"></i></div>
+      <div class="sb-text">
+        <strong>Malti EV Spare</strong>
+        <span>Admin Panel</span>
+      </div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Main</div>
+    <button class="nav-item active" onclick="showPage('dashboard')">
+      <i class="ti ti-dashboard"></i> Dashboard
+    </button>
+    <button class="nav-item" onclick="showPage('products')">
+      <i class="ti ti-package"></i> Products
+      <span class="badge" id="nav-prod-count">0</span>
+    </button>
+    <button class="nav-item" onclick="showPage('categories')">
+      <i class="ti ti-category"></i> Categories
+      <span class="badge" id="nav-cat-count">0</span>
+    </button>
+    <div class="nav-section-title">Tools</div>
+    <button class="nav-item" onclick="showPage('bulk')">
+      <i class="ti ti-file-upload"></i> Bulk Import
+    </button>
+    <button class="nav-item" onclick="showPage('settings')">
+      <i class="ti ti-settings"></i> Settings
+    </button>
+    <div class="nav-section-title">Export</div>
+    <button class="nav-item" onclick="exportJSON()">
+      <i class="ti ti-download"></i> Export Data
+    </button>
+    <button class="nav-item" onclick="generateWebsite()">
+      <i class="ti ti-world-upload"></i> Update Website
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="doLogout()">
+      <i class="ti ti-logout"></i> Logout
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <h1 id="page-title">Dashboard</h1>
+    </div>
+    <div class="top-bar-right">
+      <a class="view-site-btn" href="index.html" target="_blank">
+        <i class="ti ti-external-link"></i> Website Dekho
+      </a>
+      <div class="admin-avatar">M</div>
+    </div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="ti ti-package"></i></div>
+          <div class="stat-info">
+            <strong id="stat-total-products">0</strong>
+            <span>Total Products</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="ti ti-category"></i></div>
+          <div class="stat-info">
+            <strong id="stat-total-cats">0</strong>
+            <span>Categories</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="ti ti-photo"></i></div>
+          <div class="stat-info">
+            <strong id="stat-with-img">0</strong>
+            <span>With Images</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon yellow"><i class="ti ti-alert-circle"></i></div>
+          <div class="stat-info">
+            <strong id="stat-no-price">0</strong>
+            <span>Price on Request</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="ti ti-photo-off"></i></div>
+          <div class="stat-info">
+            <strong id="stat-no-img">0</strong>
+            <span>Without Image</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="ti ti-currency-rupee"></i></div>
+          <div class="stat-info">
+            <strong id="stat-avg-price">0</strong>
+            <span>Avg Price (₹)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent products -->
+      <div class="section-header">
+        <h2><i class="ti ti-clock"></i> Haal ke Products (Last Added)</h2>
+        <button class="btn btn-primary btn-sm" onclick="showPage('products');openAddModal()">
+          <i class="ti ti-plus"></i> Product Add Karo
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Image</th><th>Product Name</th><th>SKU</th><th>Category</th><th>Price</th><th>Action</th>
+          </tr></thead>
+          <tbody id="dash-recent-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PRODUCTS PAGE -->
+    <div class="page" id="page-products">
+      <div class="section-header">
+        <h2><i class="ti ti-package"></i> Products</h2>
+        <div class="header-actions">
+          <button class="btn btn-secondary btn-sm" onclick="showPage('bulk')">
+            <i class="ti ti-file-upload"></i> Bulk Import
+          </button>
+          <button class="btn btn-primary" onclick="openAddModal()">
+            <i class="ti ti-plus"></i> Naya Product Add Karo
+          </button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="search-field">
+          <input type="text" id="prod-search" placeholder="Name, SKU se search karein..." oninput="renderProductTable()">
+          <i class="ti ti-search"></i>
+        </div>
+        <select class="filter-select" id="prod-cat-filter" onchange="renderProductTable()">
+          <option value="">All Categories</option>
+        </select>
+        <select class="filter-select" id="prod-img-filter" onchange="renderProductTable()">
+          <option value="">All Products</option>
+          <option value="with">With Image</option>
+          <option value="without">Without Image</option>
+          <option value="noprice">Price on Request</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Image</th><th>Product Name</th><th>SKU</th><th>Category</th><th>Price</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="prod-tbody"></tbody>
+        </table>
+        <div class="table-pagination">
+          <span id="prod-page-info">0 products</span>
+          <div class="page-btns" id="prod-page-btns"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORIES PAGE -->
+    <div class="page" id="page-categories">
+      <div class="section-header">
+        <h2><i class="ti ti-category"></i> Categories</h2>
+        <button class="btn btn-primary" onclick="openAddCatModal()">
+          <i class="ti ti-plus"></i> Nayi Category Add Karo
+        </button>
+      </div>
+      <div class="cat-grid" id="cat-grid"></div>
+    </div>
+
+    <!-- BULK IMPORT PAGE -->
+    <div class="page" id="page-bulk">
+      <div class="section-header">
+        <h2><i class="ti ti-file-upload"></i> Bulk Import</h2>
+      </div>
+      <div style="background:#fff;border-radius:14px;border:1px solid var(--border);padding:24px;max-width:700px">
+        <h3 style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;margin-bottom:8px">
+          <i class="ti ti-table" style="color:var(--green);vertical-align:-2px;margin-right:6px"></i>
+          CSV se Products Import Karo
+        </h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6">
+          Excel/Google Sheet se CSV copy karke neeche paste karo.<br>
+          <strong>Format:</strong> Category, Product Name, Price (header line include karo)
+        </p>
+        <div style="background:var(--gray-bg);border-radius:9px;padding:12px 14px;margin-bottom:16px;font-family:monospace;font-size:12px;color:var(--muted)">
+          Category,Product Name,Price<br>
+          Chargers & Charging Parts,Lead Acid Battery Charger 48V,690<br>
+          Motor & Rim Section,Hub Motor 12 Inch Drum,5850
+        </div>
+        <textarea id="bulk-csv" rows="10" style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:9px;font-family:monospace;font-size:12px;outline:none;resize:vertical" placeholder="Yahan CSV data paste karo..."></textarea>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="doBulkImport()">
+            <i class="ti ti-upload"></i> Import Karo
+          </button>
+          <button class="btn btn-secondary" onclick="document.getElementById('bulk-csv').value=''">
+            <i class="ti ti-x"></i> Clear
+          </button>
+        </div>
+        <div id="bulk-result" style="margin-top:14px;display:none"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="section-header">
+        <h2><i class="ti ti-settings"></i> Settings</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:700px">
+        <div style="background:#fff;border-radius:14px;border:1px solid var(--border);padding:20px;grid-column:1/-1">
+          <h3 style="font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:7px">
+            <i class="ti ti-brand-whatsapp" style="color:#25D366"></i> WhatsApp Settings
+          </h3>
+          <div class="form-group" style="margin-bottom:12px">
+            <label>WhatsApp Number <span class="req">*</span></label>
+            <input type="text" id="setting-wa" placeholder="919999999999" style="font-family:monospace">
+            <span class="hint">Format: 91 + 10 digit number (e.g. 917987654321)</span>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveSettings()">
+            <i class="ti ti-check"></i> Save
+          </button>
+        </div>
+        <div style="background:#fff;border-radius:14px;border:1px solid var(--border);padding:20px">
+          <h3 style="font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:7px">
+            <i class="ti ti-lock" style="color:var(--green)"></i> Password Change
+          </h3>
+          <div class="form-group" style="margin-bottom:10px">
+            <label>Naya Password</label>
+            <input type="password" id="new-pass" placeholder="••••••••">
+          </div>
+          <div class="form-group" style="margin-bottom:12px">
+            <label>Confirm Password</label>
+            <input type="password" id="confirm-pass" placeholder="••••••••">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="changePassword()">
+            <i class="ti ti-check"></i> Update
+          </button>
+        </div>
+        <div style="background:#fff;border-radius:14px;border:1px solid var(--border);padding:20px">
+          <h3 style="font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:7px">
+            <i class="ti ti-database" style="color:var(--blue)"></i> Data Management
+          </h3>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn btn-secondary btn-sm" onclick="exportJSON()">
+              <i class="ti ti-download"></i> Export Products JSON
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="exportCSV()">
+              <i class="ti ti-file-spreadsheet"></i> Export CSV
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="confirmClearAll()">
+              <i class="ti ti-trash"></i> Sab Data Delete Karo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- content-area -->
+</div><!-- main -->
+
+<!-- ADD/EDIT PRODUCT MODAL -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title"><i class="ti ti-package"></i> Product Add Karo</h3>
+      <button class="modal-close" onclick="closeProductModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Product Name <span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="e.g. Hub Motor 12 Inch Drum">
+        </div>
+        <div class="form-group">
+          <label>Category <span class="req">*</span></label>
+          <select id="f-cat">
+            <option value="">-- Select Category --</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price (₹) <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(0 = enquiry)</span></label>
+          <input type="number" id="f-price" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label>SKU / Part Code <span class="req">*</span></label>
+          <input type="text" id="f-sku" placeholder="e.g. MOTR-001" style="font-family:monospace">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Image URL <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(Google Drive ya koi bhi link)</span></label>
+          <input type="text" id="f-img" placeholder="https://lh3.googleusercontent.com/d/..." oninput="previewImg()">
+          <span class="hint">Google Drive image link ya kisi bhi hosting ka link daalo</span>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Image Preview</label>
+          <div class="img-preview-box" id="img-preview-box" onclick="document.getElementById('f-img').focus()">
+            <i class="ti ti-photo" id="img-preview-icon"></i>
+          </div>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Description <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+          <textarea id="f-desc" placeholder="Product ke baare mein likhein..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeProductModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduct()">
+        <i class="ti ti-check"></i> <span id="save-btn-text">Save Product</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT CATEGORY MODAL -->
+<div class="modal-overlay" id="cat-modal">
+  <div class="modal" style="width:420px">
+    <div class="modal-head">
+      <h3 id="cat-modal-title"><i class="ti ti-category"></i> Category Add Karo</h3>
+      <button class="modal-close" onclick="closeCatModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-cat-id">
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Category Name <span class="req">*</span></label>
+          <input type="text" id="cat-f-name" placeholder="e.g. Battery & BMS">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Category ID <span class="req">*</span></label>
+          <input type="text" id="cat-f-id" placeholder="e.g. battery" style="font-family:monospace">
+          <span class="hint">Lowercase, no spaces (e.g. battery, motor, charger)</span>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="form-group">
+          <label>Icon (Tabler Icon class)</label>
+          <input type="text" id="cat-f-icon" placeholder="ti-battery-charging" style="font-family:monospace">
+          <span class="hint">tabler-icons.io pe jaao aur icon name copy karo</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeCatModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCat()">
+        <i class="ti ti-check"></i> Save Category
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <i class="ti ti-trash"></i>
+    <h3 id="confirm-title">Delete Karna Chahte Ho?</h3>
+    <p id="confirm-msg">Yeh action undo nahi hoga.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Haan, Delete Karo</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="admin-toast"><i class="ti ti-check" id="toast-icon"></i><span id="toast-msg"></span></div>
+
+<script>
+// ══════════════════════════════════════════
+// AUTH — Change karo apna password
+// ══════════════════════════════════════════
+const ADMIN_CREDS = {
+  user: localStorage.getItem('admin_user') || 'admin',
+  pass: localStorage.getItem('admin_pass') || 'malti123'
+};
+
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  const creds = {
+    user: localStorage.getItem('admin_user') || 'admin',
+    pass: localStorage.getItem('admin_pass') || 'malti123'
+  };
+  if(u === creds.user && p === creds.pass){
+    sessionStorage.setItem('malti_admin', '1');
+    document.getElementById('login-screen').classList.add('hidden');
+    initAdmin();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+    document.getElementById('loginPass').value='';
+  }
+}
+function doLogout(){
+  sessionStorage.removeItem('malti_admin');
+  location.reload();
+}
+function changePassword(){
+  const np = document.getElementById('new-pass').value;
+  const cp = document.getElementById('confirm-pass').value;
+  if(!np){ showToast('Naya password daalo!','error'); return; }
+  if(np !== cp){ showToast('Passwords match nahi kar rahe!','error'); return; }
+  localStorage.setItem('admin_pass', np);
+  document.getElementById('new-pass').value='';
+  document.getElementById('confirm-pass').value='';
+  showToast('Password update ho gaya! ✅','success');
+}
+
+// ══════════════════════════════════════════
+// DATA STORE — localStorage mein save
+// ══════════════════════════════════════════
+function getProducts(){
+  const raw = localStorage.getItem('malti_products');
+  if(raw) return JSON.parse(raw);
+  // First time: load from embedded data
+  return getDefaultProducts();
+}
+function saveProducts(prods){ localStorage.setItem('malti_products', JSON.stringify(prods)); }
+
+function getCategories(){
+  const raw = localStorage.getItem('malti_categories');
+  if(raw) return JSON.parse(raw);
+  return getDefaultCategories();
+}
+function saveCategories(cats){ localStorage.setItem('malti_categories', JSON.stringify(cats)); }
+
+function getSettings(){
+  return JSON.parse(localStorage.getItem('malti_settings') || '{"wa":"919999999999"}');
+}
+function saveSettings(){
+  const wa = document.getElementById('setting-wa').value.trim();
+  if(!wa){ showToast('WhatsApp number daalo!','error'); return; }
+  localStorage.setItem('malti_settings', JSON.stringify({wa}));
+  showToast('Settings save ho gayi! ✅','success');
+}
+
+// ══════════════════════════════════════════
+// DEFAULT DATA (from website)
+// ══════════════════════════════════════════
+function getDefaultCategories(){
+  return [
+    {id:'all',name:'All Products',icon:'ti-grid-dots'},
+    {id:'conv',name:'Converter & Controller',icon:'ti-cpu'},
+    {id:'charger',name:'Chargers & Charging',icon:'ti-plug'},
+    {id:'throttle',name:'Throttle & Switches',icon:'ti-steering-wheel'},
+    {id:'brakes',name:'Brake & Disc Pads',icon:'ti-circle'},
+    {id:'cone',name:'Cone Set',icon:'ti-circle-dotted'},
+    {id:'lock',name:'Handle Lock',icon:'ti-lock'},
+    {id:'speedo',name:'Speedometer',icon:'ti-gauge'},
+    {id:'lever',name:'Brake Lever & MC Kit',icon:'ti-adjustments-horizontal'},
+    {id:'shocker',name:'Shocker Sets',icon:'ti-adjustments-horizontal'},
+    {id:'handle',name:'Handle T',icon:'ti-steering-wheel'},
+    {id:'motor',name:'Motor & Rim',icon:'ti-engine'},
+    {id:'body',name:'Body Parts',icon:'ti-car'},
+    {id:'buzzer',name:'Buzzer & Flasher',icon:'ti-bell'},
+    {id:'drum',name:'Drum Plate',icon:'ti-circle'},
+    {id:'lights',name:'Headlights & Bulbs',icon:'ti-bulb'},
+    {id:'nuts',name:'Nuts & Small Parts',icon:'ti-tool'},
+    {id:'backrest',name:'Backrest',icon:'ti-armchair'},
+    {id:'junction',name:'Junction Box & Others',icon:'ti-git-merge'},
+    {id:'bearing',name:'Bearing',icon:'ti-circle-dotted'},
+    {id:'ctrl',name:'Controller',icon:'ti-cpu'},
+    {id:'mcb',name:'MCB Switch',icon:'ti-bolt'},
+    {id:'sensor',name:'Sensors',icon:'ti-magnetic'},
+    {id:'footrest',name:'Footrest',icon:'ti-layout-bottombar'},
+    {id:'horn',name:'Horn',icon:'ti-volume'},
+    {id:'caliper',name:'Disk Calipers & Plates',icon:'ti-circle'},
+    {id:'mirror',name:'Mirror',icon:'ti-dimensions'},
+    {id:'seat',name:'Seat Latch & Stand',icon:'ti-armchair'},
+    {id:'cover',name:'Seat Cover & Mats',icon:'ti-armchair'},
+    {id:'bodykit',name:'Body Kits',icon:'ti-car'},
+    {id:'seal',name:'Oil Seal & Motor Seal',icon:'ti-droplet'},
+    {id:'fuse',name:'Fuse',icon:'ti-bolt'},
+  ];
+}
+function getDefaultProducts(){
+  // Will be empty on first load — user adds via UI or bulk import
+  return [];
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard:'Dashboard', products:'Products',
+  categories:'Categories', bulk:'Bulk Import', settings:'Settings'
+};
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${id}'`))
+      n.classList.add('active');
+  });
+  document.getElementById('page-title').textContent = PAGE_TITLES[id]||id;
+  if(id==='products') renderProductTable();
+  if(id==='categories') renderCatGrid();
+  if(id==='dashboard') renderDashboard();
+  if(id==='settings'){
+    const s = getSettings();
+    document.getElementById('setting-wa').value = s.wa||'';
+  }
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard(){
+  const prods = getProducts();
+  const cats  = getCategories().filter(c=>c.id!=='all');
+  const withImg   = prods.filter(p=>p.img && p.img.startsWith('http')).length;
+  const noImg     = prods.length - withImg;
+  const noPrice   = prods.filter(p=>!p.price||p.price===0).length;
+  const avgPrice  = prods.filter(p=>p.price>0).length ?
+    Math.round(prods.filter(p=>p.price>0).reduce((a,p)=>a+p.price,0)/prods.filter(p=>p.price>0).length) : 0;
+
+  document.getElementById('stat-total-products').textContent = prods.length;
+  document.getElementById('stat-total-cats').textContent = cats.length;
+  document.getElementById('stat-with-img').textContent = withImg;
+  document.getElementById('stat-no-img').textContent = noImg;
+  document.getElementById('stat-no-price').textContent = noPrice;
+  document.getElementById('stat-avg-price').textContent = '₹'+avgPrice.toLocaleString('en-IN');
+  document.getElementById('nav-prod-count').textContent = prods.length;
+  document.getElementById('nav-cat-count').textContent = cats.length;
+
+  // Recent 8 products
+  const recent = [...prods].reverse().slice(0,8);
+  const tbody = document.getElementById('dash-recent-tbody');
+  if(!recent.length){
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state" style="padding:32px"><i class="ti ti-package" style="font-size:36px;display:block;margin-bottom:8px;color:var(--border)"></i><p>Koi product nahi hai</p><small>Product add karo</small></td></tr>';
+    return;
+  }
+  tbody.innerHTML = recent.map(p=>{
+    const cat = getCategories().find(c=>c.id===p.cat);
+    return `<tr>
+      <td>${p.img?`<img class="td-img" src="${p.img}" alt="${p.name}">`:`<div class="td-img-placeholder"><i class="ti ${p.icon||'ti-package'}"></i></div>`}</td>
+      <td><div class="td-name">${p.name}</div></td>
+      <td><span class="td-sku">${p.sku}</span></td>
+      <td><span class="cat-chip">${cat?cat.name.split(' ')[0]:p.cat}</span></td>
+      <td>${p.price>0?`<span class="td-price">₹${p.price.toLocaleString('en-IN')}</span>`:`<span class="td-price enquiry">Enquiry</span>`}</td>
+      <td><div class="action-btns">
+        <button class="btn btn-warning btn-sm" onclick="openEditModal(${p.id})"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete(${p.id})"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// PRODUCTS TABLE
+// ══════════════════════════════════════════
+let currentPage = 1;
+const PER_PAGE = 20;
+
+function getFilteredProds(){
+  let prods = getProducts();
+  const q   = (document.getElementById('prod-search')||{}).value||'';
+  const cat = (document.getElementById('prod-cat-filter')||{}).value||'';
+  const img = (document.getElementById('prod-img-filter')||{}).value||'';
+  if(q) prods = prods.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||p.sku.toLowerCase().includes(q.toLowerCase()));
+  if(cat) prods = prods.filter(p=>p.cat===cat);
+  if(img==='with') prods = prods.filter(p=>p.img&&p.img.startsWith('http'));
+  if(img==='without') prods = prods.filter(p=>!p.img||!p.img.startsWith('http'));
+  if(img==='noprice') prods = prods.filter(p=>!p.price||p.price===0);
+  return prods;
+}
+
+function renderProductTable(){
+  const prods  = getFilteredProds();
+  const total  = prods.length;
+  const pages  = Math.ceil(total/PER_PAGE);
+  if(currentPage > pages) currentPage = 1;
+  const start  = (currentPage-1)*PER_PAGE;
+  const slice  = prods.slice(start, start+PER_PAGE);
+  const tbody  = document.getElementById('prod-tbody');
+  const info   = document.getElementById('prod-page-info');
+  const btns   = document.getElementById('prod-page-btns');
+
+  info.textContent = `${start+1}–${Math.min(start+PER_PAGE,total)} of ${total} products`;
+
+  if(!slice.length){
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><i class="ti ti-search-off"></i><p>Koi product nahi mila</p><small>Filter change karo</small></div></td></tr>`;
+    btns.innerHTML=''; return;
+  }
+
+  tbody.innerHTML = slice.map((p,i)=>{
+    const cat = getCategories().find(c=>c.id===p.cat);
+    return `<tr>
+      <td style="color:var(--muted);font-size:12px">${start+i+1}</td>
+      <td>${p.img&&p.img.startsWith('http')
+        ? `<img class="td-img" src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">`
+        : `<div class="td-img-placeholder"><i class="ti ${p.icon||'ti-package'}"></i></div>`}</td>
+      <td><div class="td-name">${p.name}</div></td>
+      <td><span class="td-sku">${p.sku}</span></td>
+      <td><span class="cat-chip">${cat?cat.name:p.cat}</span></td>
+      <td>${p.price>0
+        ? `<span class="td-price">₹${p.price.toLocaleString('en-IN')}</span>`
+        : `<span class="td-price enquiry">Enquiry</span>`}</td>
+      <td><div class="action-btns">
+        <button class="btn btn-warning btn-sm" onclick="openEditModal(${p.id})" title="Edit"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete(${p.id})" title="Delete"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+
+  // Pagination
+  btns.innerHTML = '';
+  const maxBtns = 7;
+  let start_p = Math.max(1, currentPage-3);
+  let end_p   = Math.min(pages, start_p+maxBtns-1);
+  if(currentPage>1){
+    const b=document.createElement('button');
+    b.className='page-btn'; b.innerHTML='<i class="ti ti-chevron-left"></i>';
+    b.onclick=()=>{currentPage--;renderProductTable()};
+    btns.appendChild(b);
+  }
+  for(let i=start_p;i<=end_p;i++){
+    const b=document.createElement('button');
+    b.className='page-btn'+(i===currentPage?' active':'');
+    b.textContent=i; b.onclick=(()=>{const pg=i;return()=>{currentPage=pg;renderProductTable();}})();
+    btns.appendChild(b);
+  }
+  if(currentPage<pages){
+    const b=document.createElement('button');
+    b.className='page-btn'; b.innerHTML='<i class="ti ti-chevron-right"></i>';
+    b.onclick=()=>{currentPage++;renderProductTable()};
+    btns.appendChild(b);
+  }
+}
+
+function populateCatFilter(){
+  const cats = getCategories().filter(c=>c.id!=='all');
+  const sel  = document.getElementById('prod-cat-filter');
+  sel.innerHTML='<option value="">All Categories</option>';
+  cats.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; sel.appendChild(o); });
+  const fsel = document.getElementById('f-cat');
+  fsel.innerHTML='<option value="">-- Select Category --</option>';
+  cats.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; fsel.appendChild(o); });
+}
+
+// ══════════════════════════════════════════
+// ADD / EDIT PRODUCT MODAL
+// ══════════════════════════════════════════
+function openAddModal(){
+  document.getElementById('modal-title').innerHTML='<i class="ti ti-package"></i> Naya Product Add Karo';
+  document.getElementById('save-btn-text').textContent='Save Product';
+  document.getElementById('edit-id').value='';
+  ['f-name','f-price','f-sku','f-img','f-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-cat').value='';
+  document.getElementById('f-price').value='0';
+  resetImgPreview();
+  // Auto-generate next ID & SKU hint
+  const prods = getProducts();
+  const nextId = prods.length ? Math.max(...prods.map(p=>p.id))+1 : 1;
+  document.getElementById('f-sku').placeholder = `e.g. CONV-00${nextId}`;
+  document.getElementById('product-modal').classList.add('open');
+  document.getElementById('f-name').focus();
+}
+function openEditModal(id){
+  const prods = getProducts();
+  const p = prods.find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('modal-title').innerHTML='<i class="ti ti-edit"></i> Product Edit Karo';
+  document.getElementById('save-btn-text').textContent='Update Product';
+  document.getElementById('edit-id').value = p.id;
+  document.getElementById('f-name').value  = p.name;
+  document.getElementById('f-cat').value   = p.cat;
+  document.getElementById('f-price').value = p.price||0;
+  document.getElementById('f-sku').value   = p.sku;
+  document.getElementById('f-img').value   = p.img||'';
+  document.getElementById('f-desc').value  = p.desc||'';
+  previewImg();
+  document.getElementById('product-modal').classList.add('open');
+  document.getElementById('f-name').focus();
+}
+function closeProductModal(){ document.getElementById('product-modal').classList.remove('open'); }
+
+function previewImg(){
+  const url = document.getElementById('f-img').value.trim();
+  const box  = document.getElementById('img-preview-box');
+  const icon = document.getElementById('img-preview-icon');
+  if(url){
+    box.innerHTML = `<img src="${url}" alt="preview" onerror="this.src='';this.parentElement.innerHTML='<i class=\\"ti ti-photo-off\\" style=\\"font-size:32px;color:var(--muted)\\"></i>'">`;
+  } else {
+    box.innerHTML = '<i class="ti ti-photo" id="img-preview-icon" style="font-size:32px;color:var(--muted)"></i>';
+  }
+}
+function resetImgPreview(){
+  document.getElementById('img-preview-box').innerHTML='<i class="ti ti-photo" id="img-preview-icon" style="font-size:32px;color:var(--muted)"></i>';
+}
+
+function saveProduct(){
+  const name  = document.getElementById('f-name').value.trim();
+  const cat   = document.getElementById('f-cat').value;
+  const price = parseInt(document.getElementById('f-price').value)||0;
+  const sku   = document.getElementById('f-sku').value.trim();
+  const img   = document.getElementById('f-img').value.trim();
+  const desc  = document.getElementById('f-desc').value.trim();
+  const editId= document.getElementById('edit-id').value;
+
+  if(!name){ showToast('Product name daalo!','error'); return; }
+  if(!cat){ showToast('Category select karo!','error'); return; }
+  if(!sku){ showToast('SKU daalo!','error'); return; }
+
+  const cats = getCategories();
+  const catObj = cats.find(c=>c.id===cat);
+  const icon = catObj ? (catObj.icon||'ti-package') : 'ti-package';
+
+  let prods = getProducts();
+  if(editId){
+    // Update
+    const idx = prods.findIndex(p=>p.id===parseInt(editId));
+    if(idx>=0){
+      prods[idx] = {...prods[idx], name, cat, price, sku, img, desc, icon};
+      showToast(`"${name}" update ho gaya! ✅`,'success');
+    }
+  } else {
+    // Check duplicate SKU
+    if(prods.find(p=>p.sku===sku)){
+      showToast(`SKU "${sku}" already exist karta hai!`,'error'); return;
+    }
+    const newId = prods.length ? Math.max(...prods.map(p=>p.id))+1 : 1;
+    prods.push({id:newId, name, cat, price, sku, img, desc, icon});
+    showToast(`"${name}" add ho gaya! ✅`,'success');
+  }
+  saveProducts(prods);
+  closeProductModal();
+  renderProductTable();
+  renderDashboard();
+}
+
+// ══════════════════════════════════════════
+// CATEGORIES
+// ══════════════════════════════════════════
+function renderCatGrid(){
+  const cats = getCategories().filter(c=>c.id!=='all');
+  const grid = document.getElementById('cat-grid');
+  const prods= getProducts();
+  grid.innerHTML = '';
+  cats.forEach(c=>{
+    const count = prods.filter(p=>p.cat===c.id).length;
+    const div = document.createElement('div');
+    div.className='cat-card';
+    div.innerHTML=`
+      <div class="cat-card-icon"><i class="ti ${c.icon||'ti-tag'}"></i></div>
+      <div class="cat-card-info">
+        <strong>${c.name}</strong>
+        <span>${count} products · ID: ${c.id}</span>
+      </div>
+      <div class="cat-card-actions">
+        <button class="btn btn-warning btn-sm" onclick="openEditCatModal('${c.id}')" title="Edit"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDeleteCat('${c.id}')" title="Delete"><i class="ti ti-trash"></i></button>
+      </div>`;
+    grid.appendChild(div);
+  });
+}
+
+function openAddCatModal(){
+  document.getElementById('cat-modal-title').innerHTML='<i class="ti ti-category"></i> Nayi Category Add Karo';
+  document.getElementById('edit-cat-id').value='';
+  ['cat-f-name','cat-f-id','cat-f-icon'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cat-modal').classList.add('open');
+}
+function openEditCatModal(id){
+  const cats = getCategories();
+  const c = cats.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('cat-modal-title').innerHTML='<i class="ti ti-edit"></i> Category Edit Karo';
+  document.getElementById('edit-cat-id').value = c.id;
+  document.getElementById('cat-f-name').value  = c.name;
+  document.getElementById('cat-f-id').value    = c.id;
+  document.getElementById('cat-f-icon').value  = c.icon||'';
+  document.getElementById('cat-modal').classList.add('open');
+}
+function closeCatModal(){ document.getElementById('cat-modal').classList.remove('open'); }
+
+function saveCat(){
+  const name  = document.getElementById('cat-f-name').value.trim();
+  const id    = document.getElementById('cat-f-id').value.trim().toLowerCase().replace(/\s+/g,'-');
+  const icon  = document.getElementById('cat-f-icon').value.trim()||'ti-tag';
+  const editId= document.getElementById('edit-cat-id').value;
+
+  if(!name){ showToast('Category naam daalo!','error'); return; }
+  if(!id){   showToast('Category ID daalo!','error'); return; }
+
+  let cats = getCategories();
+  if(editId){
+    const idx = cats.findIndex(c=>c.id===editId);
+    if(idx>=0){ cats[idx]={...cats[idx], name, icon}; }
+    showToast(`Category "${name}" update ho gayi! ✅`,'success');
+  } else {
+    if(cats.find(c=>c.id===id)){ showToast(`ID "${id}" already exist karta hai!`,'error'); return; }
+    cats.push({id, name, icon});
+    showToast(`Category "${name}" add ho gayi! ✅`,'success');
+  }
+  saveCategories(cats);
+  closeCatModal();
+  renderCatGrid();
+  populateCatFilter();
+  document.getElementById('nav-cat-count').textContent = cats.filter(c=>c.id!=='all').length;
+}
+
+// ══════════════════════════════════════════
+// DELETE CONFIRM
+// ══════════════════════════════════════════
+let confirmCallback = null;
+function confirmDelete(id){
+  const p = getProducts().find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('confirm-title').textContent='Product Delete Karo?';
+  document.getElementById('confirm-msg').innerHTML=`<strong>"${p.name}"</strong><br>yeh product permanently delete ho jayega.`;
+  document.getElementById('confirm-ok-btn').onclick=()=>{ deleteProduct(id); closeConfirm(); };
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function confirmDeleteCat(id){
+  const c = getCategories().find(x=>x.id===id);
+  const count = getProducts().filter(p=>p.cat===id).length;
+  if(id==='all'){ showToast('Default category delete nahi ho sakti!','error'); return; }
+  document.getElementById('confirm-title').textContent='Category Delete Karo?';
+  document.getElementById('confirm-msg').innerHTML=`<strong>"${c?c.name:id}"</strong><br>${count} products is category mein hain.<br>Category delete hogi, products rehenge.`;
+  document.getElementById('confirm-ok-btn').onclick=()=>{ deleteCat(id); closeConfirm(); };
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function confirmClearAll(){
+  document.getElementById('confirm-title').textContent='Sab Data Delete Karo?';
+  document.getElementById('confirm-msg').textContent='Yeh action undo nahi hoga. Saare products aur categories delete ho jayenge!';
+  document.getElementById('confirm-ok-btn').onclick=()=>{ localStorage.removeItem('malti_products'); localStorage.removeItem('malti_categories'); closeConfirm(); initAdmin(); showToast('Sab data clear ho gaya','warning'); };
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm(){ document.getElementById('confirm-overlay').classList.remove('open'); }
+
+function deleteProduct(id){
+  const prods = getProducts().filter(p=>p.id!==id);
+  saveProducts(prods);
+  renderProductTable();
+  renderDashboard();
+  showToast('Product delete ho gaya!','success');
+}
+function deleteCat(id){
+  const cats = getCategories().filter(c=>c.id!==id);
+  saveCategories(cats);
+  renderCatGrid();
+  populateCatFilter();
+  showToast('Category delete ho gayi!','success');
+}
+
+// ══════════════════════════════════════════
+// BULK IMPORT
+// ══════════════════════════════════════════
+function doBulkImport(){
+  const csv = document.getElementById('bulk-csv').value.trim();
+  if(!csv){ showToast('CSV data paste karo pehle!','error'); return; }
+
+  const lines = csv.split('\n').map(l=>l.trim()).filter(Boolean);
+  let added=0, skipped=0, errors=[];
+  const prods = getProducts();
+  const cats  = getCategories();
+
+  // Skip header line if present
+  const startLine = (lines[0].toLowerCase().includes('category') || lines[0].toLowerCase().includes('product')) ? 1 : 0;
+
+  for(let i=startLine; i<lines.length; i++){
+    const parts = lines[i].split('\t').length > 1 ? lines[i].split('\t') : lines[i].split(',');
+    if(parts.length < 2){ skipped++; continue; }
+
+    const catName  = parts[0].trim().replace(/"/g,'');
+    const prodName = parts[1].trim().replace(/"/g,'');
+    const priceStr = (parts[2]||'').trim().replace(/[₹,"\s]/g,'');
+    const price    = parseInt(priceStr)||0;
+
+    if(!catName || !prodName){ skipped++; continue; }
+
+    // Find or create category
+    let catObj = cats.find(c=>c.name.toLowerCase()===catName.toLowerCase());
+    if(!catObj){
+      const newId = catName.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);
+      catObj = {id: newId+'_'+Date.now().toString().slice(-4), name:catName, icon:'ti-tag'};
+      cats.push(catObj);
+    }
+
+    // Auto SKU
+    const prefix = catObj.id.toUpperCase().slice(0,4);
+    const existing = prods.filter(p=>p.sku.startsWith(prefix));
+    const num = (existing.length+1).toString().padStart(3,'0');
+    const sku = `${prefix}-${num}`;
+
+    const newId = prods.length ? Math.max(...prods.map(p=>p.id))+1 : 1;
+    prods.push({id:newId, name:prodName, cat:catObj.id, price, sku, img:'', icon:catObj.icon||'ti-package', desc:''});
+    added++;
+  }
+
+  saveProducts(prods);
+  saveCategories(cats);
+  renderDashboard();
+  populateCatFilter();
+
+  const resultDiv = document.getElementById('bulk-result');
+  resultDiv.style.display='block';
+  resultDiv.innerHTML=`<div style="background:var(--green-light);border:1px solid var(--green-light);border-radius:9px;padding:12px 16px;font-size:13px;color:var(--badge-text)">
+    <strong>✅ Import Complete!</strong><br>
+    Added: ${added} products &nbsp;|&nbsp; Skipped: ${skipped} rows
+  </div>`;
+  showToast(`${added} products import ho gaye! ✅`,'success');
+  document.getElementById('bulk-csv').value='';
+}
+
+// ══════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════
+function exportJSON(){
+  const data = { products: getProducts(), categories: getCategories(), settings: getSettings() };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'malti_ev_spare_data.json';
+  a.click();
+  showToast('JSON exported! ✅','success');
+}
+
+function exportCSV(){
+  const prods = getProducts();
+  const cats  = getCategories();
+  let csv = 'ID,SKU,Product Name,Category,Price,Image\n';
+  prods.forEach(p=>{
+    const cat = cats.find(c=>c.id===p.cat);
+    csv += `${p.id},"${p.sku}","${p.name}","${cat?cat.name:p.cat}",${p.price||''},"${p.img||''}"\n`;
+  });
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'malti_ev_spare_products.csv';
+  a.click();
+  showToast('CSV exported! ✅','success');
+}
+
+// ══════════════════════════════════════════
+// GENERATE / UPDATE WEBSITE
+// ══════════════════════════════════════════
+function generateWebsite(){
+  const prods = getProducts();
+  const cats  = getCategories();
+  const s     = getSettings();
+  const wa    = (s && s.wa) ? s.wa : '919053755012';
+
+  function esc(str){ return (str||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+  const prodsJS = prods.map(p=>{
+    return `  {id:${p.id}, name:'${esc(p.name)}', cat:'${p.cat}', price:${p.price||0}, sku:'${p.sku}', img:'${p.img||''}', icon:'${p.icon||'ti-package'}'${p.desc?`, desc:'${esc(p.desc)}'`:''}}`;
+  }).join(',\n');
+
+  const catsJS = cats.map(c=>`  {id:'${c.id}', name:'${esc(c.name)}', icon:'${c.icon||'ti-tag'}'}`).join(',\n');
+
+  const now = new Date().toLocaleString('hi-IN');
+
+  const dataStr =
+`// ═══════════════════════════════════════════════
+// MALTI EV SPARE — Product Data File
+// Generated: ${now}
+// Total products: ${prods.length}
+// ═══════════════════════════════════════════════
+// 
+// UPLOAD INSTRUCTIONS:
+//   Hostinger public_html mein yeh 3 files upload karo:
+//   1. index.html
+//   2. admin.html  
+//   3. malti_products_data.js  (yeh file)
+//
+// Bas itna karo — website pe saare products live!
+// ═══════════════════════════════════════════════
+
+window.SITE_WA = '${wa}';
+
+window.SITE_CATEGORIES = [
+${catsJS}
+];
+
+window.SITE_PRODUCTS = [
+${prodsJS}
+];
+
+console.log('[Malti EV Spare] Data file loaded:', window.SITE_PRODUCTS.length, 'products');
+`;
+
+  const blob = new Blob([dataStr], {type:'text/javascript'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'malti_products_data.js';
+  a.click();
+  showToast('malti_products_data.js download ho gaya!','success');
+  setTimeout(()=>{ showToast('Hostinger pe 3 files upload karo: index + admin + data.js','warning'); }, 3200);
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+function showToast(msg, type='success'){
+  const t = document.getElementById('admin-toast');
+  const i = document.getElementById('toast-icon');
+  document.getElementById('toast-msg').textContent = msg;
+  i.className = type==='success'?'ti ti-check':type==='error'?'ti ti-x':'ti ti-alert-circle';
+  t.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.className=''; }, 3200);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function initAdmin(){
+  populateCatFilter();
+  renderDashboard();
+  renderProductTable();
+
+  // Load products from index.html if first time
+  if(!localStorage.getItem('malti_products')){
+    // Load default categories
+    saveCategories(getDefaultCategories());
+    saveProducts([]);
+  }
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    closeProductModal();
+    closeCatModal();
+    closeConfirm();
+  }
+});
+
+// Check login on load
+if(sessionStorage.getItem('malti_admin')){
+  document.getElementById('login-screen').classList.add('hidden');
+  initAdmin();
+} else {
+  // Show login
+  document.getElementById('loginUser').focus();
+}
+// Allow Enter on login
+document.getElementById('loginPass').addEventListener('keydown',e=>{
+  if(e.key==='Enter') doLogin();
+});
+</script>
+</body>
+</html>
